@@ -17,6 +17,7 @@
 | Images | JPG, PNG, WebP, BMP, TIFF → JPG, PNG, WebP, BMP, TIFF; compress; resize |
 | PDF | to PNG/JPG, images → PDF, merge, split, extract pages, compress (basic), to text |
 | OCR | JPG, PNG, WebP, PDF → TXT, optional DOCX |
+| Word | DOCX → PDF, PDF → DOCX |
 | Documents | XLSX/XLS → CSV, CSV → XLSX, XLS → XLSX, JSON → CSV, CSV → JSON, TXT → PDF |
 | Audio | MP3, WAV, OGG, FLAC, M4A → MP3 or WAV |
 | Video | MP4/MOV → WebM; MP4/WebM/MOV/MKV/AVI → GIF, MP3/WAV, compressed MP4 |
@@ -25,7 +26,9 @@ The automated tests cover every tool, but not every input extension. BMP, TIFF, 
 
 ## Feature limitations
 
-- DOCX, PPTX and HTML → PDF are not implemented.
+- PPTX, legacy `.doc` and HTML → PDF are not implemented.
+- **DOCX → PDF** is laid out by the browser (docx-preview), not by Microsoft Word, so line breaks, page breaks and fonts can differ. Pages are saved as images with a hidden searchable text layer. Very complex documents (floating shapes, charts, SmartArt, footnote placement, multiple columns) may not render correctly. Text in scripts outside the DejaVu font is visible but not searchable.
+- **PDF → DOCX** "Editable text" rebuilds paragraphs, headings, bold and italic only. Tables, pictures, columns, colours and vector graphics are not rebuilt, and right-to-left text may be misordered. "Exact look" places a picture of each page in Word and is not editable.
 - TIFF: only the first page is read; output is uncompressed.
 - XLS → XLSX and CSV/XLSX conversions keep cell data, not styling, charts or macros.
 - PDF compression is basic. "Image-based" mode removes selectable text and links. A file that would not shrink is reported instead of returned.
@@ -35,13 +38,13 @@ The automated tests cover every tool, but not every input extension. BMP, TIFF, 
 
 ## Screenshots
 
-| Home | Tool page | Mobile, dark |
+| Home | Tool page | Mobile |
 |---|---|---|
-| ![Home](docs/screenshots/home.png) | ![Tool](docs/screenshots/tool.png) | ![Dark](docs/screenshots/mobile-dark.png) |
+| ![Home](docs/screenshots/home.png) | ![Tool](docs/screenshots/tool.png) | ![Mobile](docs/screenshots/mobile-dark.png) |
 
 ## Technology stack
 
-React 19, Vite, TypeScript (strict), Tailwind CSS 4, React Router, Lucide, PDF.js, pdf-lib, Tesseract.js, FFmpeg.wasm, SheetJS, JSZip, utif2, docx, Vitest, Playwright, ESLint.
+React 19, Vite, TypeScript (strict), Tailwind CSS 4, React Router, Lucide, docx-preview, html2canvas-pro, PDF.js, pdf-lib, Tesseract.js, FFmpeg.wasm, SheetJS, JSZip, utif2, docx, Vitest, Playwright, ESLint.
 
 ## Prerequisites
 
@@ -135,7 +138,8 @@ src/
   workers/      image, pdf, spreadsheet workers
   services/     queue (bulk engine), zip, download
   hooks/ pages/ types/ utils/
-scripts/        copy-vendor.mjs
+scripts/        copy-vendor.mjs, make-art.mjs (tool illustrations)
+public/art/     original SVG illustration per tool
 tests/          unit, e2e, fixtures
 ```
 

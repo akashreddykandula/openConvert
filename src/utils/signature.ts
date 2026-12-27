@@ -19,6 +19,7 @@ const checks: Record<string, (b: Uint8Array) => boolean> = {
   tiff: (b) => bytes(b, 0, [0x49, 0x49, 0x2a, 0x00]) || bytes(b, 0, [0x4d, 0x4d, 0x00, 0x2a]),
   pdf: (b) => new TextDecoder('latin1').decode(b.subarray(0, 1024)).includes('%PDF-'),
   xlsx: zip,
+  docx: zip,
   xls: (b) => bytes(b, 0, [0xd0, 0xcf, 0x11, 0xe0]),
   csv: isText,
   json: isText,

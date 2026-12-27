@@ -1,18 +1,22 @@
-import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { CATEGORY_ICONS } from '../../config/icons';
+import { artUrl } from '../../config/art';
 import type { Tool } from '../../types';
 
-export function ToolCard({ tool, onClick }: { tool: Tool; onClick?: () => void }) {
-  const Icon = CATEGORY_ICONS[tool.category];
+export function ToolCard({ tool, onClick, wide }: { tool: Tool; onClick?: () => void; wide?: boolean }) {
   return (
-    <Link to={`/tools/${tool.id}`} onClick={onClick} className="card group flex items-start gap-3 p-4 transition hover:border-brand-300 hover:shadow-md dark:hover:border-brand-500">
-      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-300"><Icon size={20} aria-hidden /></span>
-      <span className="min-w-0 flex-1">
-        <span className="block font-semibold">{tool.title}</span>
-        <span className="muted mt-0.5 block text-sm">{tool.description}</span>
+    <Link
+      to={`/tools/${tool.id}`}
+      onClick={onClick}
+      className={`group relative flex min-w-0 flex-col overflow-hidden rounded-3xl border border-brand-100 bg-white transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-brand-500/20 dark:border-white/10 dark:bg-[#171334] ${wide ? 'col-span-2 row-span-2' : ''}`}
+    >
+      <span className={`block overflow-hidden ${wide ? 'flex-1' : ''}`}>
+        <img src={artUrl(tool.id)} alt="" width={400} height={240} loading="lazy" className={`aspect-[5/3] w-full object-cover transition duration-500 group-hover:scale-105 ${wide ? 'h-full' : ''}`} />
       </span>
-      <ArrowRight size={16} aria-hidden className="mt-1 shrink-0 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-brand-500" />
+      <span className={`block p-3 sm:p-4 ${wide ? '' : 'flex-1'}`}>
+        <span className={`block font-display font-bold ${wide ? 'text-xl sm:text-2xl' : 'text-base'}`}>{tool.title}</span>
+        <span className="muted mt-1 block text-sm">{tool.description}</span>
+      </span>
     </Link>
   );
 }
+

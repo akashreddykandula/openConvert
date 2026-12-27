@@ -1,8 +1,10 @@
+import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildArgs } from '../../src/converters/media/args';
 import { TOOLS } from '../../src/config/tools';
 import { encodeBmp, targetSize } from '../../src/utils/bmp';
 import { sanitizeFilename, uniqueName } from '../../src/utils/files';
+import { toLines, toParagraphs } from '../../src/utils/pdfLayout';
 import { parseRanges } from '../../src/utils/ranges';
 import { matchesSignature, validateFile } from '../../src/utils/signature';
 import { jsonToRows, parseCsv, rowsToJson, toCsv } from '../../src/utils/tabular';
@@ -67,4 +69,23 @@ describe('tool registry', () => {
     expect(new Set(TOOLS.map((t) => t.id)).size).toBe(TOOLS.length);
     expect(TOOLS.every((t) => t.accept.length > 0)).toBe(true);
   });
+});
+
+describe('PDF layout rebuilding', () => {
+  const item = (str: string, x: number, y: number, width: number, extra = {}) => ({ str, x, y, width, size: 10, bold: false, italic: false, ...extra });
+  it('joins wrapped lines and separates paragraphs', () => {
+    const lines = toLines([item('This line is full', 50, 700, 400), item('and continues.', 50, 688, 90), item('New paragraph', 50, 650, 90, { bold: true })]);
+    const out = toParagraphs(lines, 600);
+    expect(out.map((p) => p.runs.map((r) => r.text).join(''))).toEqual(['This line is full and continues.', 'New paragraph']);
+    expect(out[1]!.runs[0]!.bold).toBe(true);
+  });
+  it('detects centred lines and column gaps', () => {
+    const lines = toLines([item('Title', 275, 700, 50), item('Name', 50, 660, 40), item('Price', 300, 660, 40)]);
+    expect(toParagraphs(lines, 600)[0]!.align).toBe('center');
+    expect(lines[1]!.runs[0]!.text).toBe('Name\tPrice');
+  });
+});
+
+describe('artwork', () => {
+  it('exists for every tool', () => expect(TOOLS.filter((t) => !existsSync(`public/art/${t.id}.svg`)).map((t) => t.id)).toEqual([]));
 });

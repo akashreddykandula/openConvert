@@ -1,6 +1,6 @@
 // End-to-end tests: drives the production build in Chromium and inspects real downloads.
 import assert from 'node:assert/strict';
-import { readFile, mkdir } from 'node:fs/promises';
+import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import JSZip from 'jszip';
 import { PDFDocument } from 'pdf-lib';
@@ -141,6 +141,27 @@ await test('ocr image and scanned pdf, preview, docx', async () => {
   await button('View text of text.txt').click();
   assert.match(await page.getByLabel('Extracted text').inputValue(), /Hello/);
 });
+await test('docx-to-pdf keeps all text across pages', async () => {
+  const z = await convert('docx-to-pdf', ['report.docx']);
+  await writeFile(`${shots}report.pdf`, z['report.pdf']);
+  assert.ok((await pages(z['report.pdf'])).length >= 2);
+  await convert('pdf-to-text', [`../e2e/output/report.pdf`]).then((t) => {
+    const text = String(t['report.txt']).replace(/\s+/g, ' ');
+    for (const word of ['Quarterly', 'North', '1200', 'Line 1:', 'Line 45:', 'Line 70:', 'near the river', 'zebra.']) assert.ok(text.includes(word), `missing ${word}`);
+  });
+});
+await test('pdf-to-docx gives editable text', async () => {
+  const z = await convert('pdf-to-docx', ['three.pdf']);
+  await writeFile(`${shots}three.docx`, z['three.docx']);
+  const xml = await (await JSZip.loadAsync(z['three.docx'])).file('word/document.xml').async('string');
+  for (const n of [1, 2, 3]) assert.match(xml, new RegExp(`Page ${n} of three`));
+});
+await test('pdf-to-docx exact look', async () => {
+  const z = await convert('pdf-to-docx', ['two.pdf'], { mode: 'images' });
+  await writeFile(`${shots}two.docx`, z['two.docx']);
+  const media = Object.keys((await JSZip.loadAsync(z['two.docx'])).files).filter((n) => /word\/media\/./.test(n));
+  assert.equal(media.length, 2);
+});
 await test('excel-to-csv, one per sheet', async () => {
   const z = await convert('excel-to-csv', ['book.xlsx']);
   assert.match(String(z['book-People.csv']), /007,"Asha, R"\r\n2,'=1\+1/);
@@ -219,6 +240,19 @@ await test('routes, navigation, 404', async () => {
   await page.goto(`${base}/nope`);
   await page.getByText('Page not found').waitFor();
 });
+await test('filter chips and artwork load', async () => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(base);
+  await button('Audio').click();
+  await page.getByRole('link', { name: /Audio Converter/ }).waitFor();
+  await page.goto(`${base}/tools`);
+  const broken = await page.evaluate(async () => {
+    const images = [...document.images];
+    await Promise.all(images.map((i) => { i.loading = 'eager'; return i.decode().catch(() => {}); }));
+    return images.filter((i) => !i.naturalWidth).map((i) => i.src);
+  });
+  assert.deepEqual(broken, []);
+});
 await test('no horizontal overflow at six widths, both themes', async () => {
   for (const width of [320, 375, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
@@ -233,6 +267,7 @@ await test('no horizontal overflow at six widths, both themes', async () => {
       const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       assert.ok(over <= 0, `${path} overflows by ${over}px at ${width}`);
       if ([320, 768, 1440].includes(width) && (path === '/' || path.endsWith('resizer'))) {
+        await page.evaluate(() => Promise.all([...document.images].map((i) => { i.loading = 'eager'; return i.decode().catch(() => {}); })));
         await page.screenshot({ path: `${shots}${path === '/' ? 'home' : 'tool'}-${width}.png`, fullPage: true });
       }
     }

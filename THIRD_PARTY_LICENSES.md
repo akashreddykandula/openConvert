@@ -6,10 +6,14 @@ Generated from the installed production dependencies (direct dependencies). Tran
 |---|---|---|
 | @ffmpeg/core | 0.13.0 | GPL-2.0-or-later |
 | @ffmpeg/ffmpeg | 0.13.0 | MIT |
+| @fontsource-variable/bricolage-grotesque | 6.0.1 | OFL-1.1 |
+| @fontsource-variable/figtree | 6.0.0 | OFL-1.1 |
 | @pdf-lib/fontkit | 1.1.1 | MIT |
 | @tesseract.js-data/eng | 1.0.0 | MIT |
 | dejavu-fonts-ttf | 2.37.3 | SEE LICENSE IN README.md AND LICENSE |
 | docx | 9.21.0 | MIT |
+| docx-preview | 0.4.1 | Apache-2.0 |
+| html2canvas-pro | 2.7.0 | MIT |
 | jszip | 3.10.2 | (MIT OR GPL-3.0-or-later) |
 | lucide-react | 1.96.0 | ISC |
 | pdf-lib | 1.17.1 | MIT |
@@ -28,3 +32,5 @@ Generated from the installed production dependencies (direct dependencies). Tran
 - **Codec patents:** H.264 and AAC may be covered by patents in some countries. This is separate from copyright licensing.
 - **DejaVu fonts** use the permissive Bitstream Vera / DejaVu license.
 - **Tesseract** engine and English trained data are Apache-2.0.
+- **Fonts:** Figtree and Bricolage Grotesque are under the SIL Open Font License 1.1.
+- The illustrations in `public/art` were drawn for this project (`scripts/make-art.mjs`) and are MIT licensed with it.
