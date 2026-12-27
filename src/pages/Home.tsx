@@ -171,7 +171,10 @@ export function Home() {
           aria-hidden="true"
           className="absolute inset-0 z-0 h-full w-full object-cover"
         >
-          <source src="/videos/hero-bg.mp4" type="video/mp4" />
+          <source
+            src={`${import.meta.env.BASE_URL}videos/hero-bg.mp4`}
+            type="video/mp4"
+          />
         </video>
 
         {/* Dark overlay */}
