@@ -1,0 +1,10 @@
+node_modules/
+dist/
+public/vendor/
+coverage/
+tests/e2e/output/
+*.log
+.DS_Store
+
+.env*
+!.env.example
